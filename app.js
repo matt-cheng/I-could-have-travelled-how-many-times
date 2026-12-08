@@ -2,6 +2,11 @@
   'use strict';
 
   const EARTH_CIRCUMFERENCE_MILES = 24901;
+
+  // Airport data comes from a third-party repo, so escape it before innerHTML.
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
   const AVG_SPEED_MPH = 550;
 
   // Peak traffic congestion data: delay in minutes per mile during peak hours
@@ -94,7 +99,7 @@
     const loadingText = document.getElementById('loadingText');
     try {
       loadingText.textContent = 'Fetching worldwide airport database...';
-      const res = await fetch('https://raw.githubusercontent.com/mwgg/Airports/master/airports.json');
+      const res = await fetch('https://raw.githubusercontent.com/mwgg/Airports/a89e4e0dda9d9878337e2da190ebe1ef1d6af705/airports.json') // pinned commit, not master;
       if (!res.ok) throw new Error('Failed to fetch airport data');
       const data = await res.json();
 
@@ -185,8 +190,8 @@
 
     document.getElementById('funFact').innerHTML =
       `With <b>${totalHours.toFixed(1)} hours</b>, you could have flown from ` +
-      `<b>${from.city || from.name} (${fromCode})</b> to ` +
-      `<b>${to.city || to.name} (${toCode})</b> ` +
+      `<b>${esc(from.city || from.name)} (${esc(fromCode)})</b> to ` +
+      `<b>${esc(to.city || to.name)} (${esc(toCode)})</b> ` +
       `<b>${oneWay.toLocaleString()}</b> time${oneWay !== 1 ? 's' : ''}.`;
 
     const totalMilesFlown = dist * oneWay;
@@ -266,7 +271,7 @@
     const html = shown.map(c => {
       return `<div class="comparison-item">
         <div class="comparison-info">
-          <strong>${c.airport.city || c.airport.name} (${c.airport.iata})</strong>
+          <strong>${esc(c.airport.city || c.airport.name)} (${esc(c.airport.iata)})</strong>
           <small>${Math.round(c.dist).toLocaleString()} miles</small>
         </div>
         <span class="comparison-trips">${c.trips.toLocaleString()}</span>
